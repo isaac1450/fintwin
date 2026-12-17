@@ -1,0 +1,168 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "description": "FinTwin AI 가상 금융 서버 인벤토리 및 의존성 그래프 (모의 데이터)",
+    "simulated": true
+  },
+  "nodes": [
+    {
+      "node_id": "web-01",
+      "hostname": "fin-web-01",
+      "node_type": "server",
+      "role": "웹 서버",
+      "status": "normal",
+      "capacity_tpm": 15000,
+      "demand_tpm": 8000,
+      "redundancy_group": "web",
+      "criticality": "high",
+      "security_verified": true
+    },
+    {
+      "node_id": "apigw-01",
+      "hostname": "fin-apigw-01",
+      "node_type": "server",
+      "role": "API Gateway",
+      "status": "normal",
+      "capacity_tpm": 20000,
+      "demand_tpm": 12000,
+      "redundancy_group": "apigw",
+      "criticality": "critical",
+      "security_verified": true
+    },
+    {
+      "node_id": "auth-01",
+      "hostname": "fin-auth-01",
+      "node_type": "server",
+      "role": "인증 서버",
+      "status": "normal",
+      "capacity_tpm": 10000,
+      "demand_tpm": 6000,
+      "redundancy_group": "auth",
+      "criticality": "critical",
+      "security_verified": true
+    },
+    {
+      "node_id": "acct-01",
+      "hostname": "fin-acct-01",
+      "node_type": "server",
+      "role": "계좌 조회 서버",
+      "status": "normal",
+      "capacity_tpm": 12000,
+      "demand_tpm": 7000,
+      "redundancy_group": "acct",
+      "criticality": "high",
+      "security_verified": true
+    },
+    {
+      "node_id": "tx-01",
+      "hostname": "fin-tx-01",
+      "node_type": "server",
+      "role": "거래 처리 서버",
+      "status": "normal",
+      "capacity_tpm": 8000,
+      "demand_tpm": 5000,
+      "redundancy_group": "tx",
+      "criticality": "critical",
+      "security_verified": true
+    },
+    {
+      "node_id": "pay-01",
+      "hostname": "fin-pay-01",
+      "node_type": "server",
+      "role": "결제 서버",
+      "status": "normal",
+      "capacity_tpm": 6000,
+      "demand_tpm": 3000,
+      "redundancy_group": "pay",
+      "criticality": "critical",
+      "security_verified": true
+    },
+    {
+      "node_id": "db-01",
+      "hostname": "fin-db-01",
+      "node_type": "server",
+      "role": "데이터베이스 서버",
+      "status": "normal",
+      "capacity_tpm": 25000,
+      "demand_tpm": 14000,
+      "redundancy_group": "db",
+      "criticality": "critical",
+      "security_verified": true
+    },
+    {
+      "node_id": "dr-01",
+      "hostname": "fin-dr-01",
+      "node_type": "server",
+      "role": "DR 서버",
+      "status": "standby",
+      "capacity_tpm": 20000,
+      "demand_tpm": 0,
+      "redundancy_group": "db",
+      "criticality": "high",
+      "security_verified": true
+    },
+    {
+      "node_id": "backup-01",
+      "hostname": "fin-backup-01",
+      "node_type": "server",
+      "role": "백업 서버",
+      "status": "standby",
+      "capacity_tpm": 5000,
+      "demand_tpm": 0,
+      "redundancy_group": "backup",
+      "criticality": "medium",
+      "security_verified": true
+    }
+  ],
+  "edges": [
+    {"source": "web-01",    "target": "apigw-01",  "dependency_type": "service",  "required": true,  "failover_available": false},
+    {"source": "apigw-01",  "target": "auth-01",   "dependency_type": "service",  "required": true,  "failover_available": false},
+    {"source": "apigw-01",  "target": "acct-01",   "dependency_type": "service",  "required": true,  "failover_available": false},
+    {"source": "apigw-01",  "target": "tx-01",     "dependency_type": "service",  "required": true,  "failover_available": false},
+    {"source": "apigw-01",  "target": "pay-01",    "dependency_type": "service",  "required": true,  "failover_available": false},
+    {"source": "auth-01",   "target": "db-01",     "dependency_type": "data",     "required": true,  "failover_available": true},
+    {"source": "acct-01",   "target": "db-01",     "dependency_type": "data",     "required": true,  "failover_available": true},
+    {"source": "tx-01",     "target": "db-01",     "dependency_type": "data",     "required": true,  "failover_available": true},
+    {"source": "pay-01",    "target": "db-01",     "dependency_type": "data",     "required": true,  "failover_available": true},
+    {"source": "db-01",     "target": "dr-01",     "dependency_type": "failover", "required": false, "failover_available": true},
+    {"source": "db-01",     "target": "backup-01", "dependency_type": "backup",   "required": false, "failover_available": false}
+  ],
+  "financial_services": [
+    {
+      "service_id": "internet-banking",
+      "name": "인터넷뱅킹",
+      "depends_on": ["web-01", "apigw-01", "auth-01", "acct-01", "tx-01", "db-01"],
+      "critical_path": ["web-01", "apigw-01", "auth-01", "db-01"]
+    },
+    {
+      "service_id": "mobile-banking",
+      "name": "모바일뱅킹",
+      "depends_on": ["apigw-01", "auth-01", "acct-01", "tx-01", "db-01"],
+      "critical_path": ["apigw-01", "auth-01", "db-01"]
+    },
+    {
+      "service_id": "authentication",
+      "name": "고객 인증",
+      "depends_on": ["apigw-01", "auth-01", "db-01"],
+      "critical_path": ["apigw-01", "auth-01", "db-01"]
+    },
+    {
+      "service_id": "account-inquiry",
+      "name": "계좌 조회",
+      "depends_on": ["apigw-01", "auth-01", "acct-01", "db-01"],
+      "critical_path": ["apigw-01", "acct-01", "db-01"]
+    },
+    {
+      "service_id": "transfer",
+      "name": "계좌 이체",
+      "depends_on": ["apigw-01", "auth-01", "tx-01", "db-01"],
+      "critical_path": ["apigw-01", "tx-01", "db-01"]
+    },
+    {
+      "service_id": "payment",
+      "name": "결제",
+      "depends_on": ["apigw-01", "auth-01", "pay-01", "db-01"],
+      "critical_path": ["apigw-01", "pay-01", "db-01"]
+    }
+  ]
+}

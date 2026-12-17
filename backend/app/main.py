@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.db.models import init_db
 from app.api.v1 import cve_card, svg, match, top10, nvd, badge, search
 from app.services.nvd_scheduler import start_scheduler, stop_scheduler
+from app.twin.router import router as twin_router
 
 app = FastAPI(
     title="FinTwin AI API",
@@ -33,6 +34,9 @@ app.include_router(top10.router,    prefix="/api/v1/top10", tags=["Top 10 (FR-06
 app.include_router(nvd.router,    prefix="/api/v1/nvd",    tags=["NVD Collect (FR-01)"])
 app.include_router(badge.router,  prefix="/api/v1/badge",  tags=["Badge (FR-02)"])
 app.include_router(search.router, prefix="/api/v1/search", tags=["Search (FR-07)"])
+
+# 디지털 트윈 (FR-09, FR-12~15) — 팀원 3 구현
+app.include_router(twin_router)
 
 
 @app.on_event("startup")

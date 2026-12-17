@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "description": "FinTwin AI 모의 공격 시나리오 데이터 (모두 시뮬레이션, 실제 공격 없음)",
+    "simulated": true
+  },
+  "scenarios": [
+    {
+      "scenario_id": "SC-001",
+      "name": "웹 서버 비정상 요청 탐지",
+      "target_node_id": "web-01",
+      "cve_id": "CVE-2021-44228",
+      "cve_description": "Apache Log4j2 원격 코드 실행 취약점 (Log4Shell)",
+      "severity": "critical",
+      "event_type": "abnormal_request",
+      "description": "[모의] 웹 서버(fin-web-01)에서 Log4Shell 패턴 비정상 요청이 탐지되었습니다.",
+      "simulated": true
+    },
+    {
+      "scenario_id": "SC-002",
+      "name": "인증 서버 비정상 접근 징후",
+      "target_node_id": "auth-01",
+      "cve_id": "CVE-2022-22965",
+      "cve_description": "Spring Framework RCE 취약점 (Spring4Shell)",
+      "severity": "high",
+      "event_type": "unauthorized_access",
+      "description": "[모의] 인증 서버(fin-auth-01)에서 Spring4Shell 패턴 비정상 접근이 탐지되었습니다.",
+      "simulated": true
+    },
+    {
+      "scenario_id": "SC-003",
+      "name": "거래 서버 의심 통신",
+      "target_node_id": "tx-01",
+      "cve_id": "CVE-2021-26855",
+      "cve_description": "Microsoft Exchange Server SSRF 취약점 (ProxyLogon)",
+      "severity": "critical",
+      "event_type": "suspicious_traffic",
+      "description": "[모의] 거래 처리 서버(fin-tx-01)에서 비정상 외부 통신 패턴이 탐지되었습니다.",
+      "simulated": true
+    },
+    {
+      "scenario_id": "SC-004",
+      "name": "API Gateway 취약점 이상 행위",
+      "target_node_id": "apigw-01",
+      "cve_id": "CVE-2023-44487",
+      "cve_description": "HTTP/2 Rapid Reset 공격 (CVE-2023-44487)",
+      "severity": "high",
+      "event_type": "anomaly_detection",
+      "description": "[모의] API Gateway(fin-apigw-01)에서 Rapid Reset 패턴 비정상 트래픽이 탐지되었습니다.",
+      "simulated": true
+    }
+  ]
+}

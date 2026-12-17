@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "description": "잔여 위험 점수 계산 가중치 설정 — 실제 침해 확률이나 실측 보안 지표가 아닌 설명 가능한 휴리스틱 모델",
+    "version": "1.0"
+  },
+  "severity_base": {
+    "critical": 40,
+    "high": 28,
+    "medium": 16,
+    "low": 6
+  },
+  "external_exposure_bonus": 15,
+  "per_affected_server_bonus": 5,
+  "per_affected_service_bonus": 3,
+  "strategy_mitigation": {
+    "isolate": 0.65,
+    "throttle": 0.30,
+    "failover_isolate": 0.75
+  },
+  "remaining_path_penalty": 8,
+  "max_score": 100,
+  "min_score": 0,
+  "external_exposed_nodes": ["web-01", "apigw-01"],
+  "assumptions": [
+    "심각도 기반 초기 위험 점수는 공식 CVSS 점수가 아닌 데모용 추정치입니다.",
+    "외부 노출 보너스는 인터넷 연결 서버에만 적용됩니다.",
+    "대응 완화 계수는 이상적인 조건의 추정치이며 실제 환경에서 다를 수 있습니다.",
+    "이 모델은 실제 침해 확률을 계산하지 않습니다."
+  ]
+}
