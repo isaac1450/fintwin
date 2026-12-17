@@ -1,0 +1,362 @@
+.page {
+  min-height: calc(100vh - 56px);
+  background: var(--color-bg);
+  padding: 32px var(--px) 48px;
+}
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+/* ── 히어로 헤더 ── */
+.hero {
+  margin-bottom: 36px;
+}
+
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.heroTitle {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.heroSub {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-top: 6px;
+}
+
+.refreshBtn {
+  padding: 8px 18px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.refreshBtn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* ── 통계 카드 그리드 ── */
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.statCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px 20px 16px;
+}
+
+.statCard.danger  { border-left: 3px solid var(--color-danger); }
+.statCard.warning { border-left: 3px solid var(--color-warning); }
+.statCard.accent  { border-left: 3px solid var(--color-accent); }
+.statCard.success { border-left: 3px solid var(--color-success); }
+
+.statLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.statValue {
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statSub {
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 6px;
+}
+
+/* ── 2열 그리드 ── */
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1024px) {
+  .twoCol { grid-template-columns: 1fr; }
+}
+
+/* ── 패널 공통 ── */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panelTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: 0.02em;
+}
+
+.panelAction {
+  font-size: 12px;
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+.panelAction:hover { color: var(--color-link-hover); }
+
+/* ── Top 5 CVE 목록 ── */
+.cveList { padding: 8px 0; }
+
+.cveRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-border-soft);
+  transition: background 0.1s;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.cveRow:last-child { border-bottom: none; }
+.cveRow:hover { background: var(--color-surface-2); text-decoration: none; }
+
+.cveRank {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-subtle);
+  min-width: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cveInfo { flex: 1; min-width: 0; }
+
+.cveId {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-link);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.cveSummary {
+  font-size: 12px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cveScores {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipKev     { background: rgba(239,68,68,0.15);  color: var(--color-danger); }
+.chipEpss    { background: rgba(249,115,22,0.15); color: var(--color-epss); }
+.chipCvss    { background: rgba(234,179,8,0.15);  color: var(--color-cvss); }
+.chipNormal  { background: var(--color-border);   color: var(--color-muted); }
+
+/* ── 최신 CVE 목록 (우측 패널) ── */
+.newList { padding: 4px 0; }
+
+.newRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.newRow:last-child { border-bottom: none; }
+
+.newDate {
+  font-size: 11px;
+  color: var(--color-subtle);
+  min-width: 60px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.newId {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-link);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.newSummary {
+  font-size: 11px;
+  color: var(--color-muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── 위협 인텔리전스 바 ── */
+.intelPanel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.intelTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 16px;
+}
+
+.intelGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .intelGrid { grid-template-columns: 1fr; }
+}
+
+.intelItem {}
+
+.intelLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.intelBar {
+  position: relative;
+  height: 6px;
+  background: var(--color-border);
+  border-radius: 3px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+
+.intelFill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.intelFill.kev     { background: var(--color-danger); }
+.intelFill.epss    { background: var(--color-epss); }
+.intelFill.cvss    { background: var(--color-cvss); }
+
+.intelValue {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.intelDesc {
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+/* ── 로딩 / 에러 ── */
+.loading, .error {
+  padding: 60px var(--px);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.error { color: var(--color-danger); }
+
+/* ── 빈 상태 ── */
+.empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--color-subtle);
+  font-size: 13px;
+}
+
+/* ── 퀵링크 ── */
+.quickLinks {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.quickLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.quickLink:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border-color: var(--color-accent);
+  text-decoration: none;
+}
+
+.quickLinkIcon {
+  font-size: 15px;
+}

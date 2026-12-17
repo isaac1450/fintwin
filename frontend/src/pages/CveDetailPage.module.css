@@ -129,7 +129,7 @@
 }
 
 .stageItem.vuln {
-  background: #fff1f1;
+  background: rgba(239, 68, 68, 0.12);
   border-top-color: var(--color-danger);
 }
 

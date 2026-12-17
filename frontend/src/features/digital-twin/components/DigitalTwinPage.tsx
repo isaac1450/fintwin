@@ -1,14 +1,15 @@
 // FinTwin AI — 디지털 트윈 메인 페이지
 // 팀원 2 다크 네이비 테마 적용, 1분 내 시연 가능한 구성
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactFlow, {
   Background,
   Controls,
   MiniMap,
-  addEdge,
   useEdgesState,
   useNodesState,
+  type Node,
+  type Edge,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 
@@ -93,7 +94,7 @@ const DigitalTwinPage: React.FC = () => {
   // React Flow 그래프 빌드
   // ------------------------------------------------------------------
 
-  const buildReactFlowGraph = (nodes: TwinNode[], edges: { source: string; target: string; dependency_type: string; required: boolean; failover_available: boolean }[]) => {
+  const buildReactFlowGraph = (nodes: TwinNode[], edges: Array<{ source: string; target: string; dependency_type: string; required: boolean; failover_available: boolean }>) => {
     const rfN = nodes.map(n => ({
       id: n.node_id,
       type: 'serverNode',
@@ -119,7 +120,7 @@ const DigitalTwinPage: React.FC = () => {
 
   // 노드 상태 변경 시 React Flow 갱신
   const refreshNodeColors = useCallback((updatedNodes: TwinNode[]) => {
-    setRfNodes(prev => prev.map(rfn => {
+    setRfNodes((prev: Node[]) => prev.map((rfn: Node) => {
       const updated = updatedNodes.find(n => n.node_id === rfn.id);
       if (!updated) return rfn;
       return {
@@ -205,7 +206,7 @@ const DigitalTwinPage: React.FC = () => {
     const ups: string[] = [];
     const downs: string[] = [];
     // topology 엣지에서 계산
-    rfEdges.forEach(e => {
+    rfEdges.forEach((e: Edge) => {
       if (e.target === selectedNodeId) ups.push(e.source);
       if (e.source === selectedNodeId) downs.push(e.target);
     });
@@ -273,13 +274,13 @@ const DigitalTwinPage: React.FC = () => {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             nodeTypes={nodeTypes}
-            onNodeClick={(_, node) => setSelectedNodeId(node.id)}
+            onNodeClick={(_event: React.MouseEvent, node: Node) => setSelectedNodeId(node.id)}
             fitView
             style={{ background: THEME.bg }}
           >
             <Background color={THEME.border} gap={24} />
             <Controls style={{ background: THEME.surface, border: `1px solid ${THEME.border}` }} />
-            <MiniMap nodeColor={n => NODE_STATUS_COLOR[(n.data as TwinNode)?.status] ?? '#6b7280'} style={{ background: THEME.surface }} />
+            <MiniMap nodeColor={(n: Node) => NODE_STATUS_COLOR[(n.data as TwinNode)?.status] ?? '#6b7280'} style={{ background: THEME.surface }} />
           </ReactFlow>
 
           {/* 선택된 서버 패널 */}
