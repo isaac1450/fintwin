@@ -1,0 +1,21 @@
+hostname,role,os,package,version
+web-01,운영,RHEL 8,openssl,1.1.1k-9
+web-02,DR,RHEL 8,openssl,1.1.1k-9
+web-03,스테이징,RHEL 8,openssl,1.1.1n-1
+db-01,운영,RHEL 9,postgresql,14.5
+db-02,DR,RHEL 9,postgresql,14.5
+app-01,운영,RHEL 8,log4j,2.14.1
+app-02,DR,RHEL 8,log4j,2.14.1
+app-03,개발,Ubuntu 22.04,log4j,2.17.1
+backup-01,백업,RHEL 9,openssh-server,8.7p1-38
+backup-02,백업,RHEL 8,openssh-server,8.3p1-1
+batch-01,배치,RHEL 8,openssl,1.1.1k-9
+mq-01,메시징,RHEL 9,activemq,5.15.9
+proxy-01,프록시,Ubuntu 22.04,nginx,1.18.0
+proxy-02,프록시,Ubuntu 22.04,nginx,1.22.1
+mon-01,모니터링,RHEL 8,python3,3.8.0
+sec-01,보안,RHEL 9,openssl,3.0.7
+sec-02,보안,RHEL 9,openssh-server,9.0p1-1
+mail-01,메일,RHEL 8,postfix,3.5.8
+ntp-01,시간동기화,RHEL 8,ntp,4.2.8p15-1
+dns-01,DNS,RHEL 9,bind,9.16.23

@@ -1,0 +1,45 @@
+.main { padding: 48px 0 80px; }
+.inner { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--px); }
+
+.title { font-size: 26px; font-weight: 600; margin-bottom: 8px; }
+.desc  { font-size: 15px; color: var(--color-muted); margin-bottom: 32px; }
+
+.form  { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; }
+
+.fileLabel { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--color-muted); }
+.fileInput { font-size: 14px; }
+
+.btn {
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.error { font-size: 14px; color: var(--color-danger); margin-bottom: 16px; }
+
+.results { margin-top: 32px; }
+.summary { font-size: 15px; margin-bottom: 16px; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th, .table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border-weak);
+}
+.table th { font-weight: 600; background: var(--color-surface); }
+
+.unmatched {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.unmatched summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+.unmatched ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }

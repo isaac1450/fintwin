@@ -1,0 +1,39 @@
+/* IBM Carbon 에디토리얼 디자인 토큰 */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font-main: 'IBM Plex Sans KR', 'IBM Plex Sans', system-ui, sans-serif;
+  --color-text: #262626;
+  --color-muted: #525252;
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f4;
+  --color-border-strong: #c6c6c6;
+  --color-border-weak: #e0e0e0;
+  --color-accent: #0f62fe;
+  --color-link: #0043ce;
+  --color-link-hover: #002d9c;
+  --color-danger: #da1e28;
+  --max-width: 1120px;
+  --px: 40px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-main);
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--color-link); text-decoration: none; }
+a:hover { color: var(--color-link-hover); text-decoration: underline; }
+
+button {
+  font-family: var(--font-main);
+  cursor: pointer;
+  border: none;
+  border-radius: 0;
+}

@@ -1,0 +1,138 @@
+.main { padding: 48px 0 80px; }
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--px);
+}
+
+.pageHeader { margin-bottom: 0; }
+
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.cacheTag {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.divider {
+  height: 1px;
+  background: var(--color-border-strong);
+  margin: 24px 0 0;
+}
+
+/* 목록 */
+.list { list-style: none; }
+
+.row {
+  display: grid;
+  grid-template-columns: 48px 1fr 140px;
+  gap: 24px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border-weak);
+}
+
+.rank {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-border-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding-top: 4px;
+}
+
+.info { display: flex; flex-direction: column; gap: 6px; }
+
+.topLine { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.cveId {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-link);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 배지 */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+}
+
+.badge_KEV {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.badge_HIGH_EPSS {
+  background: #ff832b;
+  color: #fff;
+}
+
+.badge_HIGH_CVSS {
+  background: #f1c21b;
+  color: var(--color-text);
+}
+
+.summary {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.reason {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* 점수 열 */
+.scores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.score { display: flex; flex-direction: column; align-items: flex-end; }
+
+.scoreLabel {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.scoreValue {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.loading, .error {
+  max-width: var(--max-width);
+  margin: 80px auto;
+  padding: 0 var(--px);
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.error { color: var(--color-danger); }
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: 36px 1fr; }
+  .scores { display: none; }
+}
