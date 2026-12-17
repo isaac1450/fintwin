@@ -14,6 +14,9 @@ class TopCveItem(BaseModel):
     # KEV | HIGH_EPSS | HIGH_CVSS | NORMAL
     badge: str
     sort_reason: str  # FR-06 인수 기준: 정렬 이유 표시
+    # AI-FR03-03 추가 필드
+    recommendation: Optional[str] = None   # 조치 권고 텍스트
+    source_url: Optional[str] = None       # NVD 원문 링크
 
 
 class Top10Response(BaseModel):

@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 
 class MatchedItem(BaseModel):
@@ -11,6 +11,9 @@ class MatchedItem(BaseModel):
     installed_version: str
     vulnerable_version: str
     match_reason: str
+    # FR-05 AI-FR03-03 추가 필드
+    match_type: Literal["exact_match", "close_match", "none"] = "none"
+    cpe_uri: Optional[str] = None
 
 
 class UnmatchedItem(BaseModel):

@@ -72,8 +72,10 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
         is_kev = cid in kev_set
         cvss_score = cve.get("cvss") or 0.0
 
-        # 배지 결정 (FR-06 인수 기준)
+        # 배지 및 조치 권고 결정 (FR-06 인수 기준)
         badge, sort_reason = _determine_badge_and_reason(is_kev, epss_score, cvss_score)
+        recommendation = _build_recommendation(is_kev, epss_score, cvss_score)
+        source_url = f"https://nvd.nist.gov/vuln/detail/{cid}"
 
         # 발행일 파싱
         pub_str = cve.get("published_date", "")
@@ -93,6 +95,8 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
             "kev": is_kev,
             "badge": badge,
             "sort_reason": sort_reason,
+            "recommendation": recommendation,
+            "source_url": source_url,
             "_sort_key": (
                 1 if is_kev else 0,       # KEV 우선
                 epss_score,                # EPSS 내림차순
@@ -115,6 +119,8 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
             kev=item["kev"],
             badge=item["badge"],
             sort_reason=item["sort_reason"],
+            recommendation=item["recommendation"],
+            source_url=item["source_url"],
         )
         for item in top_items
     ]
@@ -143,3 +149,39 @@ def _determine_badge_and_reason(is_kev: bool, epss: float, cvss: float):
     if cvss >= 7.0:
         return "HIGH_CVSS", f"CVSS {cvss:.1f} — High 등급"
     return "NORMAL", f"CVSS {cvss:.1f}, EPSS {epss:.2%}"
+
+
+def _build_recommendation(is_kev: bool, epss: float, cvss: float) -> str:
+    """
+    FR-06 AI-FR03-03: 위험도 수준에 따른 한국어 조치 권고 텍스트를 반환한다.
+    외부 LLM 미사용 — 규칙 기반으로 즉시 반환하여 3초 이내 응답 보장.
+    """
+    if is_kev:
+        return (
+            "⚠️ CISA KEV 등재 취약점입니다. 즉시 패치를 적용하거나 해당 시스템을 격리하세요. "
+            "벤더 보안 공지를 확인하고 패치가 없는 경우 취약한 기능을 비활성화하세요."
+        )
+    if epss >= 0.7:
+        return (
+            "🔴 향후 30일 내 악용 가능성이 매우 높습니다(EPSS ≥ 70%). "
+            "최신 보안 패치를 즉시 적용하고, 패치 불가 시 네트워크 접근을 제한하세요."
+        )
+    if epss >= 0.5:
+        return (
+            "🟠 향후 30일 내 악용 가능성이 높습니다(EPSS ≥ 50%). "
+            "이번 주 내 패치 계획을 수립하고 모니터링을 강화하세요."
+        )
+    if cvss >= 9.0:
+        return (
+            "🔴 Critical 등급 취약점(CVSS ≥ 9.0)입니다. "
+            "원격 코드 실행 또는 권한 상승 위험이 있으므로 긴급 패치를 적용하세요."
+        )
+    if cvss >= 7.0:
+        return (
+            "🟠 High 등급 취약점(CVSS ≥ 7.0)입니다. "
+            "정기 패치 주기에 포함하고 영향받는 시스템을 우선 점검하세요."
+        )
+    return (
+        "🟡 중·저위험 취약점입니다. "
+        "다음 정기 패치 사이클에 포함하여 업데이트를 계획하세요."
+    )

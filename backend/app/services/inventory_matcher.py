@@ -88,7 +88,7 @@ async def match_inventory(
                 if not _package_name_matches(pkg_name, vuln_pkg["product"]):
                     continue
 
-                matched_ver, reason = _version_matches(
+                matched_ver, reason, mtype = _version_matches(
                     installed_ver,
                     vuln_pkg.get("version_end_excluding"),
                     vuln_pkg.get("version_end_including"),
@@ -104,6 +104,8 @@ async def match_inventory(
                         installed_version=installed_ver,
                         vulnerable_version=vuln_pkg.get("version_range_str", "알 수 없음"),
                         match_reason=reason,
+                        match_type=mtype,
+                        cpe_uri=vuln_pkg.get("cpe_uri"),
                     ))
                     found_any = True
 
@@ -149,6 +151,7 @@ def _extract_vuln_packages(cpe_matches: List[Dict]) -> List[Dict]:
             "version_end_including": ver_end_incl,
             "version_start_including": ver_start_incl,
             "version_range_str": ver_range,
+            "cpe_uri": criteria,       # 원본 CPE URI 보존
         })
     return result
 
@@ -168,23 +171,30 @@ def _version_matches(
     end_excl: Optional[str],
     end_incl: Optional[str],
     start_incl: Optional[str],
-) -> Tuple[bool, str]:
+) -> Tuple[bool, str, str]:
     """
     설치된 버전이 취약 버전 범위 내에 있는지 확인한다.
-    반환: (매칭 여부, 이유 설명)
+    반환: (매칭 여부, 이유 설명, match_type)
+      match_type: "exact_match" | "close_match" | "none"
+      - exact_match : 취약 버전 범위 경계값과 버전이 정확히 일치
+      - close_match : 범위 내에 있고 경계값과 major.minor 동일 & patch diff ≤ 1
+      - none        : 범위 외
     """
     try:
         inst_v = _parse_version(installed)
     except InvalidVersion:
-        return True, f"버전 형식 불명확 ({installed}) — 보수적 매칭 적용"
+        return True, f"버전 형식 불명확 ({installed}) — 보수적 매칭 적용", "close_match"
+
+    boundary: Optional[str] = end_excl or end_incl
 
     if end_excl:
         try:
             end_v = _parse_version(end_excl)
             if inst_v < end_v:
                 start_msg = f">= {start_incl} " if start_incl else ""
-                return True, f"설치 버전 {installed} 이 취약 범위 {start_msg}< {end_excl} 에 해당"
-            return False, ""
+                mtype = _classify_match(inst_v, end_v)
+                return True, f"설치 버전 {installed} 이 취약 범위 {start_msg}< {end_excl} 에 해당", mtype
+            return False, "", "none"
         except InvalidVersion:
             pass
 
@@ -192,13 +202,37 @@ def _version_matches(
         try:
             end_v = _parse_version(end_incl)
             if inst_v <= end_v:
-                return True, f"설치 버전 {installed} 이 취약 범위 <= {end_incl} 에 해당"
-            return False, ""
+                mtype = _classify_match(inst_v, end_v)
+                return True, f"설치 버전 {installed} 이 취약 범위 <= {end_incl} 에 해당", mtype
+            return False, "", "none"
         except InvalidVersion:
             pass
 
     # 버전 범위 정보 없으면 보수적으로 매칭
-    return True, "버전 범위 정보 없음 — 패키지 이름 일치로 매칭"
+    return True, "버전 범위 정보 없음 — 패키지 이름 일치로 매칭", "close_match"
+
+
+def _classify_match(inst_v: "Version", boundary_v: "Version") -> str:
+    """
+    버전 차이에 따라 match_type을 분류한다.
+    - exact_match : major.minor.micro 완전 일치
+    - close_match : major.minor 동일, micro(patch) diff ≤ 1
+    - none        : 그 외 (범위 내이지만 거리가 멀어 주의 수준)
+    """
+    i_parts = inst_v.release  # e.g. (1, 1, 1)
+    b_parts = boundary_v.release
+
+    # 길이 맞추기
+    max_len = max(len(i_parts), len(b_parts))
+    i_p = i_parts + (0,) * (max_len - len(i_parts))
+    b_p = b_parts + (0,) * (max_len - len(b_parts))
+
+    if i_p == b_p:
+        return "exact_match"
+    if len(i_p) >= 3 and len(b_p) >= 3:
+        if i_p[0] == b_p[0] and i_p[1] == b_p[1] and abs(i_p[2] - b_p[2]) <= 1:
+            return "close_match"
+    return "close_match"  # 범위 내이면 최소 close_match
 
 
 def _parse_version(ver_str: str) -> Version:
