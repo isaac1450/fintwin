@@ -1,0 +1,123 @@
+[
+  {
+    "_meta": "공식 NVD/NIST 자료 기반 데모 CVE — 실제 공개 데이터",
+    "cve_id": "CVE-2021-44228",
+    "description_en": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled.",
+    "published_at": "2021-12-10T10:15:00Z",
+    "modified_at": "2023-02-28T18:15:00Z",
+    "cvss_score": 10.0,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "cvss_version": "3.1",
+    "cwe_ids": ["CWE-917", "CWE-502"],
+    "cpe_list": [
+      "cpe:2.3:a:apache:log4j:*:*:*:*:*:*:*:*"
+    ],
+    "affected_products": [
+      {
+        "vendor": "apache",
+        "product": "log4j",
+        "package": "log4j",
+        "version_start_including": "2.0-beta9",
+        "version_end_excluding": "2.15.0",
+        "version_end_including": null,
+        "version_start_excluding": null
+      }
+    ],
+    "references": [
+      {"url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228", "source": "NVD"},
+      {"url": "https://logging.apache.org/log4j/2.x/security.html", "source": "Apache"}
+    ],
+    "epss_score": 0.97565,
+    "epss_percentile": 0.99984,
+    "epss_updated_at": "2024-01-15T00:00:00Z",
+    "kev": true,
+    "kev_added_date": "2021-12-10",
+    "kev_vendor_project": "Apache",
+    "data_source": "demo_seed",
+    "updated_at": "2024-01-15T00:00:00Z"
+  },
+  {
+    "_meta": "공식 NVD/NIST 자료 기반 데모 CVE — 실제 공개 데이터",
+    "cve_id": "CVE-2022-22965",
+    "description_en": "A Spring MVC or Spring WebFlux application running on JDK 9+ may be vulnerable to remote code execution (RCE) via data binding. The specific exploit requires the application to run on Tomcat as a WAR deployment. If the application is deployed as a Spring Boot executable jar, i.e. the default, it is not vulnerable to the exploit.",
+    "published_at": "2022-04-01T23:15:00Z",
+    "modified_at": "2022-10-28T12:15:00Z",
+    "cvss_score": 9.8,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cvss_version": "3.1",
+    "cwe_ids": ["CWE-94"],
+    "cpe_list": [
+      "cpe:2.3:a:vmware:spring_framework:*:*:*:*:*:*:*:*"
+    ],
+    "affected_products": [
+      {
+        "vendor": "vmware",
+        "product": "spring_framework",
+        "package": "spring-framework",
+        "version_start_including": "5.3.0",
+        "version_end_excluding": "5.3.18",
+        "version_end_including": null,
+        "version_start_excluding": null
+      }
+    ],
+    "references": [
+      {"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22965", "source": "NVD"},
+      {"url": "https://spring.io/blog/2022/03/31/spring-framework-rce-early-announcement", "source": "VMware"}
+    ],
+    "epss_score": 0.97389,
+    "epss_percentile": 0.99970,
+    "epss_updated_at": "2024-01-15T00:00:00Z",
+    "kev": true,
+    "kev_added_date": "2022-04-04",
+    "kev_vendor_project": "VMware",
+    "data_source": "demo_seed",
+    "updated_at": "2024-01-15T00:00:00Z"
+  },
+  {
+    "_meta": "공식 NVD/NIST 자료 기반 데모 CVE — 실제 공개 데이터",
+    "cve_id": "CVE-2023-44487",
+    "description_en": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many streams quickly, as exploited in the wild in August through October 2023.",
+    "published_at": "2023-10-10T14:15:00Z",
+    "modified_at": "2024-01-10T17:15:00Z",
+    "cvss_score": 7.5,
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cvss_version": "3.1",
+    "cwe_ids": ["CWE-400"],
+    "cpe_list": [
+      "cpe:2.3:a:apache:tomcat:*:*:*:*:*:*:*:*",
+      "cpe:2.3:a:nginx:nginx:*:*:*:*:*:*:*:*"
+    ],
+    "affected_products": [
+      {
+        "vendor": "apache",
+        "product": "tomcat",
+        "package": "tomcat",
+        "version_start_including": "8.5.0",
+        "version_end_excluding": "8.5.94",
+        "version_end_including": null,
+        "version_start_excluding": null
+      },
+      {
+        "vendor": "nginx",
+        "product": "nginx",
+        "package": "nginx",
+        "version_start_including": "1.0.0",
+        "version_end_excluding": "1.25.3",
+        "version_end_including": null,
+        "version_start_excluding": null
+      }
+    ],
+    "references": [
+      {"url": "https://nvd.nist.gov/vuln/detail/CVE-2023-44487", "source": "NVD"},
+      {"url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "source": "CISA KEV"}
+    ],
+    "epss_score": 0.72830,
+    "epss_percentile": 0.99320,
+    "epss_updated_at": "2024-01-15T00:00:00Z",
+    "kev": true,
+    "kev_added_date": "2023-10-10",
+    "kev_vendor_project": "Multiple",
+    "data_source": "demo_seed",
+    "updated_at": "2024-01-15T00:00:00Z"
+  }
+]
