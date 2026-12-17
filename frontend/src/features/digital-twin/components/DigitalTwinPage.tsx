@@ -284,7 +284,7 @@ const DigitalTwinPage: React.FC = () => {
           >
             <Background color={THEME.border} gap={24} />
             <Controls style={{ background: THEME.surface, border: `1px solid ${THEME.border}` }} />
-            <MiniMap nodeColor={(n: Node) => NODE_STATUS_COLOR[(n.data as TwinNode)?.status] ?? '#6b7280'} style={{ background: THEME.surface }} />
+            <MiniMap nodeColor={(n: Node) => NODE_STATUS_COLOR[(n.data as TwinNode)?.status] ?? '#6b7280'} style={{ background: THEME.surface }} position="bottom-right" />
           </ReactFlow>
 
           {/* 선택된 서버 패널 */}

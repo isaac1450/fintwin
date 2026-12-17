@@ -102,3 +102,38 @@
   background: #f4f4f4;
   padding: 1px 5px;
 }
+
+/* ── CSV 형식 예시 블록 ── */
+.csvExample { margin-bottom: 28px; }
+.csvExampleLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #525252;
+  margin-bottom: 6px;
+}
+.csvPre {
+  background: #161616;
+  color: #f4f4f4;
+  font-size: 13px;
+  font-family: 'IBM Plex Mono', 'Menlo', monospace;
+  padding: 16px 20px;
+  border-radius: 0;
+  overflow-x: auto;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── 보조 버튼 ── */
+.btnSecondary {
+  background: #ffffff;
+  color: #0f62fe;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 22px;
+  cursor: pointer;
+  border-radius: 0;
+  border: 1px solid #0f62fe;
+  transition: background 0.15s;
+}
+.btnSecondary:hover:not(:disabled) { background: #edf4ff; }
+.btnSecondary:disabled { opacity: 0.4; cursor: not-allowed; }

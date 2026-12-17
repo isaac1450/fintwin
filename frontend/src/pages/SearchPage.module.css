@@ -98,3 +98,33 @@
   font-weight: 400;
 }
 .nvdLink:hover { color: #002d9c; }
+
+/* ── 예시 칩 ── */
+.chipsSection { margin-bottom: 32px; }
+.chipsLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: #525252;
+  margin-bottom: 10px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 400;
+  color: #262626;
+  background: #f4f4f4;
+  border: 1px solid #c6c6c6;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 0;
+  transition: background 0.1s;
+  font-family: var(--font-main);
+}
+.chip:hover { background: #e0e0e0; }
+.chip:active { background: #262626; color: #ffffff; }
+
+/* ── 결과 없음 ── */
+.emptyBlock { margin-top: 24px; padding: 48px 0; text-align: center; }
+.emptyMsg  { font-size: 15px; color: #262626; font-weight: 600; margin-bottom: 8px; }
+.emptyHint { font-size: 14px; color: #525252; }
