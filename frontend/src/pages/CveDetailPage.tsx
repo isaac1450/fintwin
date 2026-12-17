@@ -105,7 +105,7 @@ export default function CveDetailPage() {
         </section>
 
         <div className={styles.backRow}>
-          <Link to="/" className={styles.backLink}>← Top 10 목록으로 돌아가기</Link>
+          <Link to="/top10" className={styles.backLink}>← Top 10 목록으로 돌아가기</Link>
         </div>
       </div>
     </main>

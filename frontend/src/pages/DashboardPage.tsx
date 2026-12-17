@@ -35,7 +35,7 @@ export default function DashboardPage() {
         getTop10(5),
         getNvdLatest(7),
         axios.get('/api/servers'),
-        axios.get('/api/priorities?limit=100'),
+        axios.get('/api/priorities?limit=50'),
       ])
 
       setTop5(top10Res.top10)

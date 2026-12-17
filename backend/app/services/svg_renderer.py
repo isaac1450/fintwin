@@ -6,15 +6,20 @@ from base64 import b64encode
 from typing import List
 from app.schemas.svg import AttackStage
 
-# 디자인 토큰 (IBM Carbon 기반 에디토리얼 스타일)
+# 디자인 토큰 — 다크 네이비 테마 (#0f172a 배경 기준)
 COLORS = {
-    "normal_bg": "#f4f4f4",
-    "normal_border": "#c6c6c6",
-    "normal_text": "#262626",
-    "vuln_bg": "#da1e28",
-    "vuln_text": "#ffffff",
-    "arrow": "#525252",
-    "font": "IBM Plex Sans, sans-serif",
+    "page_bg":      "#0f172a",   # 페이지 배경
+    "normal_bg":    "#1e293b",   # 카드 표면
+    "normal_border":"#334155",   # 카드 테두리
+    "normal_text":  "#f1f5f9",   # 메인 텍스트 (밝은 흰색)
+    "normal_sub":   "#94a3b8",   # 보조 텍스트
+    "vuln_bg":      "#7f1d1d",   # 취약 카드 배경 (다크 레드)
+    "vuln_border":  "#ef4444",   # 취약 카드 테두리
+    "vuln_text":    "#fecaca",   # 취약 카드 텍스트
+    "vuln_accent":  "#ef4444",   # 취약 강조색
+    "arrow":        "#64748b",   # 화살표
+    "top_normal":   "#3b82f6",   # 일반 카드 상단 선
+    "font": "IBM Plex Sans KR, IBM Plex Sans, sans-serif",
 }
 
 STAGE_WIDTH = 160
@@ -38,13 +43,18 @@ def render_svg(stages: List[AttackStage]) -> bytes:
         f'font-family="{COLORS["font"]}" role="img" aria-label="공격 단계 흐름도">'
     )
 
+    # 전체 배경 (다크 테마)
+    elements.append(
+        f'<rect width="{total_width}" height="{total_height}" fill="{COLORS["page_bg"]}"/>'
+    )
+
     # 제목
     elements.append(
         f'<text x="{total_width // 2}" y="28" text-anchor="middle" '
         f'font-size="14" font-weight="600" fill="{COLORS["normal_text"]}">공격 단계 흐름도</text>'
     )
 
-    # 구분선 (에디토리얼 스타일)
+    # 구분선
     elements.append(
         f'<line x1="{PADDING_X}" y1="36" x2="{total_width - PADDING_X}" y2="36" '
         f'stroke="{COLORS["normal_border"]}" stroke-width="1"/>'
@@ -56,9 +66,9 @@ def render_svg(stages: List[AttackStage]) -> bytes:
 
         bg = COLORS["vuln_bg"] if stage.is_vulnerable else COLORS["normal_bg"]
         text_color = COLORS["vuln_text"] if stage.is_vulnerable else COLORS["normal_text"]
-        border_color = COLORS["vuln_bg"] if stage.is_vulnerable else COLORS["normal_border"]
-        # 각 카드 상단 2px 선 (에디토리얼 규칙)
-        top_line_color = COLORS["vuln_bg"] if stage.is_vulnerable else "#0f62fe"
+        sub_color = COLORS["vuln_text"] if stage.is_vulnerable else COLORS["normal_sub"]
+        border_color = COLORS["vuln_border"] if stage.is_vulnerable else COLORS["normal_border"]
+        top_line_color = COLORS["vuln_accent"] if stage.is_vulnerable else COLORS["top_normal"]
 
         # 상단 2px 강조선
         elements.append(
@@ -74,7 +84,7 @@ def render_svg(stages: List[AttackStage]) -> bytes:
 
         # 단계 번호
         elements.append(
-            f'<text x="{x + 10}" y="{y + 20}" font-size="11" font-weight="400" fill="{text_color}" opacity="0.7">'
+            f'<text x="{x + 10}" y="{y + 20}" font-size="11" font-weight="400" fill="{sub_color}">'
             f'STEP {stage.step}</text>'
         )
 
@@ -90,7 +100,7 @@ def render_svg(stages: List[AttackStage]) -> bytes:
         desc_lines = _wrap_text(stage.description, 20)
         for li, line in enumerate(desc_lines[:2]):
             elements.append(
-                f'<text x="{x + 10}" y="{y + 68 + li * 13}" font-size="11" font-weight="400" fill="{text_color}" opacity="0.85">'
+                f'<text x="{x + 10}" y="{y + 68 + li * 13}" font-size="11" font-weight="400" fill="{sub_color}">'
                 f'{_escape(line)}</text>'
             )
 
