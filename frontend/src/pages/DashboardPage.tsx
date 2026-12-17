@@ -188,7 +188,9 @@ export default function DashboardPage() {
                   <div className={styles.cveInfo}>
                     <span className={styles.cveId}>{item.cve_id}</span>
                     <span className={styles.cveSummary}>
-                      {item.summary_ko ?? item.summary_en}
+                      {item.summary_ko
+                        ? item.summary_ko.slice(0, 50)
+                        : (item.summary_en.slice(0, 60) + (item.summary_en.length > 60 ? '…' : ''))}
                     </span>
                   </div>
                   <div className={styles.cveScores}>

@@ -52,6 +52,24 @@ FALLBACK_CARDS = {
         nvd_url="https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
         ai_generated=False,
     ),
+    "CVE-2026-142748": CveCardResponse(
+        cve_id="CVE-2026-142748",
+        summary_ko="NemesIIS 웹 서버의 HTTP 요청 처리 중 버퍼 오버플로우가 발생해 원격에서 임의 코드를 실행할 수 있습니다.",
+        analogy_ko="식당 주문서에 허용량보다 긴 메뉴 이름을 적으면, 주방 컴퓨터가 오작동해 해커가 주방을 직접 제어하는 것과 같습니다.",
+        stages=[
+            AttackStage(step=1, title="취약 엔드포인트 탐색", description="공격자가 IIS 서버의 처리 한계를 테스트", is_vulnerable=False),
+            AttackStage(step=2, title="악성 HTTP 요청 전송", description="과도하게 긴 헤더를 포함한 HTTP 요청을 전송", is_vulnerable=True),
+            AttackStage(step=3, title="버퍼 오버플로우", description="스택 메모리가 덮어쓰여 반환 주소 변조", is_vulnerable=True),
+            AttackStage(step=4, title="셸코드 실행", description="공격자가 준비한 코드가 IIS 프로세스 권한으로 실행", is_vulnerable=False),
+            AttackStage(step=5, title="시스템 제어", description="웹 서버 프로세스 완전 장악", is_vulnerable=False),
+        ],
+        cvss=9.8,
+        epss=0.45,
+        kev=False,
+        published_date=None,
+        nvd_url="https://nvd.nist.gov/vuln/detail/CVE-2026-142748",
+        ai_generated=False,
+    ),
 }
 
 _SYSTEM_PROMPT = """당신은 사이버 보안 전문가이자 교육자입니다.
@@ -116,25 +134,26 @@ async def generate_card(cve_id: str) -> CveCardResponse:
         except ValueError:
             pass
 
+    ai_generated = stages is not None and len(stages) > 0
     return CveCardResponse(
         cve_id=cve_id,
         summary_ko=summary_ko,
         analogy_ko=analogy_ko,
-        stages=stages,
+        stages=stages or [],
         cvss=nvd_data.get("cvss"),
         epss=epss_map.get(cve_id, 0.0),
         kev=cve_id in kev_set,
         published_date=pub_date,
         nvd_url=nvd_data.get("nvd_url", f"https://nvd.nist.gov/vuln/detail/{cve_id}"),
-        ai_generated=True,
+        ai_generated=ai_generated,
     )
 
 
 async def _call_llm(cve_id: str, summary_en: str):
     """LLM API를 호출해 한국어 카드 내용을 생성한다."""
     if not LLM_API_URL or not LLM_API_KEY:
-        logger.warning("LLM 설정 없음 — 기본 텍스트 반환")
-        return _default_stages(), f"{cve_id}: LLM 미설정 상태입니다.", "LLM API Key 또는 URL이 설정되지 않았습니다."
+        logger.warning("LLM 설정 없음 — 빈 카드 반환")
+        return [], None, None
 
     prompt = _USER_PROMPT_TEMPLATE.format(cve_id=cve_id, summary_en=summary_en)
     payload = {
@@ -157,12 +176,4 @@ async def _call_llm(cve_id: str, summary_en: str):
             return stages, parsed.get("summary_ko", ""), parsed.get("analogy_ko", "")
     except Exception as e:
         logger.warning(f"LLM 호출 실패: {e}")
-        return _default_stages(), f"{summary_en[:100]}...", "LLM 호출 중 오류가 발생했습니다."
-
-
-def _default_stages() -> List[AttackStage]:
-    return [
-        AttackStage(step=1, title="초기 접근", description="공격자가 취약한 서비스에 접근합니다.", is_vulnerable=False),
-        AttackStage(step=2, title="취약점 트리거", description="취약점이 존재하는 코드 경로를 실행합니다.", is_vulnerable=True),
-        AttackStage(step=3, title="권한 획득", description="공격자가 시스템 권한을 획득합니다.", is_vulnerable=True),
-    ]
+        return [], None, None

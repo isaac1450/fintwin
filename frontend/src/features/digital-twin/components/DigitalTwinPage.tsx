@@ -248,6 +248,10 @@ const DigitalTwinPage: React.FC = () => {
       <div style={{ padding: '16px 24px', borderBottom: `1px solid ${THEME.border}`, display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: THEME.textPrimary }}>
           FinTwin AI <span style={{ fontSize: 13, color: THEME.textSecondary, fontWeight: 400 }}>디지털 트윈</span>
+          {' '}
+          <span style={{ fontSize: 12, color: THEME.textSecondary, background: THEME.border, padding: '2px 8px' }}>
+            모의 시나리오 전용 — 실제 인벤토리와 별개
+          </span>
         </div>
         <MetricBox label="현재 거래 요청량" value={`${demandTpm.toLocaleString()} TPM`} />
         <MetricBox label="침해 의심 서버" value={String(suspectedCount)} color={suspectedCount > 0 ? THEME.danger : THEME.success} />

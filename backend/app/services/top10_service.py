@@ -11,6 +11,7 @@ from app.schemas.top10 import TopCveItem, Top10Response
 from app.services.nvd_fetcher import fetch_recent_cves
 from app.services.epss_fetcher import fetch_epss
 from app.services.kev_fetcher import fetch_kev_set
+from app.repositories.cve_repo import get_priorities
 from app.core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -49,6 +50,30 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
 
     # 1. NVD에서 최근 CVE 수집
     cves = await fetch_recent_cves(days=days)
+
+    # 2a. DB priorities 병합 (KEV 항목 상단 보장)
+    db_rows = get_priorities(50)
+    db_map: Dict[str, Dict] = {
+        r["cve_id"]: {
+            "cve_id": r["cve_id"],
+            "summary_en": r.get("description_en") or r.get("summary_en", ""),
+            "published_date": r.get("published_at", ""),
+            "cvss": r.get("cvss_score") or 0.0,
+            "epss": r.get("epss_score") or 0.0,
+            "kev": bool(r.get("kev")),
+        }
+        for r in db_rows
+    }
+
+    # NVD 결과가 없어도 DB만으로 계속
+    nvd_map: Dict[str, Dict] = {c["cve_id"]: c for c in cves}
+    # DB 우선 병합 (DB 덮어쓰기)
+    merged_map: Dict[str, Dict] = {**nvd_map, **db_map}
+    for cid in nvd_map:
+        if cid not in db_map:
+            merged_map[cid] = nvd_map[cid]
+    cves = list(merged_map.values())
+
     if not cves:
         return Top10Response(
             top10=[],
@@ -58,18 +83,20 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
 
     cve_ids = [c["cve_id"] for c in cves]
 
-    # 2. EPSS, KEV 병렬 조회
+    # 3. EPSS, KEV 병렬 조회
     epss_map, kev_set = await asyncio.gather(
         fetch_epss(cve_ids),
         fetch_kev_set(),
     )
 
-    # 3. 각 CVE에 EPSS, KEV 정보 병합
+    # 4. 각 CVE에 EPSS, KEV 정보 병합
     enriched = []
     for cve in cves:
         cid = cve["cve_id"]
-        epss_score = epss_map.get(cid, 0.0)
-        is_kev = cid in kev_set
+        # DB 행에 이미 epss/kev 있으면 우선 사용, 없으면 실시간 조회
+        db_entry = db_map.get(cid)
+        epss_score = db_entry["epss"] if db_entry and db_entry.get("epss") else epss_map.get(cid, 0.0)
+        is_kev = db_entry["kev"] if db_entry else (cid in kev_set)
         cvss_score = cve.get("cvss") or 0.0
 
         # 배지 및 조치 권고 결정 (FR-06 인수 기준)
@@ -105,7 +132,7 @@ async def get_top10(limit: int = 10, date_range: Optional[str] = None) -> Top10R
             ),
         })
 
-    # 4. 정렬: 키 값이 클수록 우선
+    # 5. 정렬: 키 값이 클수록 우선
     enriched.sort(key=lambda x: x["_sort_key"], reverse=True)
     top_items = enriched[:limit]
 
@@ -158,30 +185,30 @@ def _build_recommendation(is_kev: bool, epss: float, cvss: float) -> str:
     """
     if is_kev:
         return (
-            "⚠️ CISA KEV 등재 취약점입니다. 즉시 패치를 적용하거나 해당 시스템을 격리하세요. "
+            "CISA KEV 등재 취약점입니다. 즉시 패치를 적용하거나 해당 시스템을 격리하세요. "
             "벤더 보안 공지를 확인하고 패치가 없는 경우 취약한 기능을 비활성화하세요."
         )
     if epss >= 0.7:
         return (
-            "🔴 향후 30일 내 악용 가능성이 매우 높습니다(EPSS ≥ 70%). "
+            "향후 30일 내 악용 가능성이 매우 높습니다(EPSS 70% 이상). "
             "최신 보안 패치를 즉시 적용하고, 패치 불가 시 네트워크 접근을 제한하세요."
         )
     if epss >= 0.5:
         return (
-            "🟠 향후 30일 내 악용 가능성이 높습니다(EPSS ≥ 50%). "
+            "향후 30일 내 악용 가능성이 높습니다(EPSS 50% 이상). "
             "이번 주 내 패치 계획을 수립하고 모니터링을 강화하세요."
         )
     if cvss >= 9.0:
         return (
-            "🔴 Critical 등급 취약점(CVSS ≥ 9.0)입니다. "
+            "Critical 등급 취약점(CVSS 9.0 이상)입니다. "
             "원격 코드 실행 또는 권한 상승 위험이 있으므로 긴급 패치를 적용하세요."
         )
     if cvss >= 7.0:
         return (
-            "🟠 High 등급 취약점(CVSS ≥ 7.0)입니다. "
+            "High 등급 취약점(CVSS 7.0 이상)입니다. "
             "정기 패치 주기에 포함하고 영향받는 시스템을 우선 점검하세요."
         )
     return (
-        "🟡 중·저위험 취약점입니다. "
+        "중·저위험 취약점입니다. "
         "다음 정기 패치 사이클에 포함하여 업데이트를 계획하세요."
     )

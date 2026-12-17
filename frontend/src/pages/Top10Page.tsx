@@ -62,10 +62,19 @@ export default function Top10Page() {
                       {BADGE_LABEL[item.badge]}
                     </span>
                   )}
+                  {!item.summary_ko && (
+                    <span className={styles.badge} style={{ background: '#e5e7eb', color: '#57606a' }}>
+                      한국어 요약 준비 중
+                    </span>
+                  )}
                 </div>
-                <p className={styles.summary}>
-                  {item.summary_ko ?? item.summary_en}
-                </p>
+                {(() => {
+                  const hasSummaryKo = !!item.summary_ko
+                  const displaySummary = hasSummaryKo
+                    ? item.summary_ko
+                    : item.summary_en.slice(0, 80) + (item.summary_en.length > 80 ? '…' : '')
+                  return <p className={styles.summary}>{displaySummary}</p>
+                })()}
                 <p className={styles.reason}>{item.sort_reason}</p>
               </div>
 
