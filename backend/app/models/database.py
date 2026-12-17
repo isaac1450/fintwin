@@ -66,10 +66,28 @@ def init_db() -> None:
             FOREIGN KEY (cve_id) REFERENCES cves(cve_id)
         );
 
+        CREATE TABLE IF NOT EXISTS ai_cards (
+            cve_id          TEXT PRIMARY KEY,
+            summary_ko      TEXT,
+            analogy_ko      TEXT,
+            stages_json     TEXT,       -- JSON 배열
+            cached_at       TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS patch_status (
+            cve_id          TEXT NOT NULL,
+            hostname        TEXT NOT NULL,
+            status          TEXT NOT NULL DEFAULT 'open',  -- open | patched | wontfix
+            updated_at      TEXT,
+            PRIMARY KEY (cve_id, hostname)
+        );
+
         CREATE INDEX IF NOT EXISTS idx_cves_published ON cves(published_at);
         CREATE INDEX IF NOT EXISTS idx_cves_cvss ON cves(cvss_score);
         CREATE INDEX IF NOT EXISTS idx_cves_epss ON cves(epss_score);
         CREATE INDEX IF NOT EXISTS idx_cves_kev ON cves(kev);
         CREATE INDEX IF NOT EXISTS idx_matches_cve ON server_matches(cve_id);
         CREATE INDEX IF NOT EXISTS idx_matches_host ON server_matches(hostname);
+        CREATE INDEX IF NOT EXISTS idx_patch_cve ON patch_status(cve_id);
+        CREATE INDEX IF NOT EXISTS idx_patch_host ON patch_status(hostname);
         """)

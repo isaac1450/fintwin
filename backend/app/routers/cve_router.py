@@ -1,12 +1,15 @@
 """
 FinTwin AI — 팀원 1 백엔드 REST API 라우터 (FR-07)
-9개 엔드포인트 구현
+9개 엔드포인트 구현 + 이벤트/패치 상태/서버별 CVE
 """
 from __future__ import annotations
 
+import json
+import random
+from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.repositories.cve_repo import (
@@ -17,6 +20,7 @@ from app.repositories.cve_repo import (
     search_cves,
 )
 from app.services.matcher import get_all_servers, get_matches_for_cve as _get_matches, get_server
+from app.models.database import get_connection
 
 router = APIRouter(tags=["cve-backend"])
 
@@ -230,3 +234,143 @@ def search_api(
 ) -> dict:
     rows, total = search_cves(q, page, per_page)
     return {"items": [_to_cve_base(r) for r in rows], "total": total, "page": page, "per_page": per_page, "query": q}
+
+
+# ------------------------------------------------------------------
+# 가상 보안 이벤트 생성기 (Overview 대시보드용)
+# ------------------------------------------------------------------
+
+_EVENT_TEMPLATES = [
+    {"type": "critical", "action": "KEV 취약점 탐지", "detail": "{cve_id} 취약점이 {hostname} 서버에서 탐지되었습니다."},
+    {"type": "warning",  "action": "취약 패키지 감지", "detail": "{hostname}에 취약한 {package} {version}이 설치되어 있습니다."},
+    {"type": "info",     "action": "패치 권고 발행",   "detail": "{cve_id} 보안 패치 적용을 권고합니다."},
+    {"type": "critical", "action": "EPSS 고위험 CVE",  "detail": "{cve_id} EPSS 점수가 임계값을 초과했습니다."},
+    {"type": "warning",  "action": "미조치 CVE 존재",  "detail": "{hostname}에 {cve_id} 미조치 상태가 지속되고 있습니다."},
+    {"type": "info",     "action": "NVD 데이터 갱신",  "detail": "최신 NVD 데이터가 업데이트되었습니다."},
+    {"type": "critical", "action": "KEV 신규 등재",    "detail": "{cve_id}가 CISA KEV에 신규 등재되었습니다."},
+    {"type": "warning",  "action": "인증 서버 취약점", "detail": "인증 서버 {hostname}에서 고위험 취약점이 발견되었습니다."},
+]
+
+def _generate_events(limit: int = 10) -> List[dict]:
+    """서버 인벤토리 + CVE 데이터를 기반으로 현실적인 이벤트를 생성한다."""
+    servers = get_all_servers()
+    with get_connection() as conn:
+        cves = conn.execute(
+            "SELECT cve_id, kev, epss_score FROM cves ORDER BY kev DESC, epss_score DESC LIMIT 20"
+        ).fetchall()
+
+    if not servers or not cves:
+        return []
+
+    events = []
+    now = datetime.now(timezone.utc)
+    for i in range(limit):
+        tmpl = _EVENT_TEMPLATES[i % len(_EVENT_TEMPLATES)]
+        srv = servers[i % len(servers)]
+        cve = dict(cves[i % len(cves)])
+        offset = timedelta(minutes=random.randint(1, 180) + i * 7)
+        ts = (now - offset).strftime("%Y-%m-%dT%H:%M:%SZ")
+        events.append({
+            "id": i + 1,
+            "timestamp": ts,
+            "type": tmpl["type"],
+            "action": tmpl["action"],
+            "detail": tmpl["detail"].format(
+                cve_id=cve["cve_id"],
+                hostname=srv["hostname"],
+                package=srv.get("package", "package"),
+                version=srv.get("version", "unknown"),
+            ),
+            "cve_id": cve["cve_id"],
+            "hostname": srv["hostname"],
+        })
+    return sorted(events, key=lambda e: e["timestamp"], reverse=True)
+
+
+@router.get("/api/events/recent", tags=["events"])
+def recent_events(limit: int = Query(10, ge=1, le=50)) -> dict:
+    """Overview 대시보드용 최근 보안 이벤트 (인벤토리+CVE 기반 가상 이벤트)"""
+    return {"events": _generate_events(limit), "simulated": True}
+
+
+# ------------------------------------------------------------------
+# 서버별 CVE 목록
+# ------------------------------------------------------------------
+
+@router.get("/api/servers/{hostname}/cves", tags=["cve-backend"])
+def get_server_cves(hostname: str) -> list:
+    """특정 서버에 영향을 주는 CVE 목록"""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """SELECT sm.cve_id, sm.match_status, sm.match_reason,
+                      sm.package, sm.installed_ver, sm.vuln_range,
+                      c.cvss_score, c.epss_score, c.kev, c.description_en
+               FROM server_matches sm
+               LEFT JOIN cves c ON sm.cve_id = c.cve_id
+               WHERE sm.hostname=?
+               ORDER BY c.kev DESC, c.epss_score DESC, c.cvss_score DESC""",
+            (hostname,),
+        ).fetchall()
+    if not rows and not get_server(hostname):
+        raise HTTPException(404, f"서버 '{hostname}' 없음")
+    return [dict(r) for r in rows]
+
+
+# ------------------------------------------------------------------
+# 패치 상태 관리
+# ------------------------------------------------------------------
+
+class PatchStatusIn(BaseModel):
+    hostname: str
+    status: str = Field(..., pattern="^(open|patched|wontfix)$")
+
+
+class PatchSummaryItem(BaseModel):
+    cve_id: str
+    total: int
+    patched: int
+    open: int
+    wontfix: int
+
+
+@router.post("/api/cves/{cve_id}/patch-status", tags=["patch"])
+def set_patch_status(cve_id: str, body: PatchStatusIn) -> dict:
+    """CVE+서버 조합의 패치 상태 설정"""
+    now = datetime.now(timezone.utc).isoformat()
+    with get_connection() as conn:
+        conn.execute(
+            """INSERT INTO patch_status (cve_id, hostname, status, updated_at)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT(cve_id, hostname) DO UPDATE SET
+               status=excluded.status, updated_at=excluded.updated_at""",
+            (cve_id.upper(), body.hostname, body.status, now),
+        )
+    return {"cve_id": cve_id.upper(), "hostname": body.hostname, "status": body.status, "updated_at": now}
+
+
+@router.get("/api/patch/summary", response_model=List[PatchSummaryItem], tags=["patch"])
+def patch_summary() -> list:
+    """전체 패치 현황 요약"""
+    with get_connection() as conn:
+        rows = conn.execute(
+            """SELECT cve_id,
+                      COUNT(*) as total,
+                      SUM(CASE WHEN status='patched' THEN 1 ELSE 0 END) as patched,
+                      SUM(CASE WHEN status='open' THEN 1 ELSE 0 END) as open,
+                      SUM(CASE WHEN status='wontfix' THEN 1 ELSE 0 END) as wontfix
+               FROM patch_status
+               GROUP BY cve_id
+               ORDER BY open DESC""",
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@router.get("/api/patch/status/{cve_id}", tags=["patch"])
+def get_patch_status_for_cve(cve_id: str) -> list:
+    """특정 CVE의 서버별 패치 현황"""
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM patch_status WHERE cve_id=? ORDER BY hostname",
+            (cve_id.upper(),),
+        ).fetchall()
+    return [dict(r) for r in rows]

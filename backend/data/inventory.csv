@@ -30,3 +30,15 @@ fin-dr-01,dr,Ubuntu 22.04,nginx,1.18.0
 fin-dr-01,dr,Ubuntu 22.04,spring-framework,5.3.18
 fin-backup-01,backup,Ubuntu 20.04,openssl,1.1.1f
 fin-backup-01,backup,Ubuntu 20.04,log4j,2.14.1
+fin-mobile-01,mobile,Ubuntu 22.04,nginx,1.18.0
+fin-mobile-01,mobile,Ubuntu 22.04,openssl,1.1.1f
+fin-mobile-01,mobile,Ubuntu 22.04,log4j,2.14.1
+fin-mobile-02,mobile,Ubuntu 22.04,nginx,1.24.0
+fin-mobile-02,mobile,Ubuntu 22.04,openssl,3.0.2
+fin-ib-01,internet-banking,RHEL 8.6,log4j,2.14.1
+fin-ib-01,internet-banking,RHEL 8.6,openssl,1.1.1k
+fin-ib-01,internet-banking,RHEL 8.6,spring-framework,5.3.18
+fin-siem-01,siem,Ubuntu 22.04,log4j,2.14.1
+fin-siem-01,siem,Ubuntu 22.04,openssl,1.1.1f
+fin-waf-01,waf,Ubuntu 22.04,nginx,1.18.0
+fin-waf-01,waf,Ubuntu 22.04,openssl,1.1.1f

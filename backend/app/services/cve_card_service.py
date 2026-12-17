@@ -1,9 +1,11 @@
 """
 AI-FR03-01: CVE 카드 생성 서비스 (한국어 요약 + 비유 + 단계 설명)
 LLM을 호출하여 비전문가도 이해할 수 있는 설명을 생성한다.
+DB 캐시: ai_cards 테이블에 저장하여 동일 CVE 재조회 시 LLM 미호출.
 """
 import json
 import httpx
+from datetime import datetime, timezone
 from typing import List, Optional
 from app.core.config import LLM_API_KEY, LLM_API_URL, LLM_MODEL, FALLBACK_CVE_IDS
 from app.core.logger import get_logger
@@ -11,6 +13,7 @@ from app.schemas.cve_card import CveCardResponse, AttackStage
 from app.services.nvd_fetcher import fetch_cve_detail
 from app.services.epss_fetcher import fetch_epss
 from app.services.kev_fetcher import fetch_kev_set
+from app.models.database import get_connection
 
 logger = get_logger(__name__)
 
@@ -54,31 +57,80 @@ FALLBACK_CARDS = {
     ),
 }
 
-_SYSTEM_PROMPT = """당신은 사이버 보안 전문가이자 교육자입니다.
-CVE 취약점을 비전문가(금융권 인프라 담당자)도 이해할 수 있도록 한국어로 설명합니다.
-반드시 JSON 형식으로만 응답하세요."""
+_SYSTEM_PROMPT = """You are a cybersecurity expert and educator.
+Explain CVE vulnerabilities in Korean (한국어) so that non-experts (financial infrastructure managers) can understand them.
+You MUST respond ONLY with a valid JSON object. No markdown, no code fences, no explanation outside JSON.
+ALL text values inside the JSON MUST be written in Korean (한국어). Do NOT use English in summary_ko, analogy_ko, or stage titles/descriptions."""
 
-_USER_PROMPT_TEMPLATE = """다음 CVE에 대해 아래 JSON 형식으로 응답하세요:
+_USER_PROMPT_TEMPLATE = """Analyze the following CVE and respond ONLY with a JSON object in the exact format below.
+Every string value MUST be in Korean (한국어). Do not use English anywhere in the response.
 
 CVE ID: {cve_id}
-영문 설명: {summary_en}
+English description: {summary_en}
 
-응답 형식:
+Required JSON format (respond with ONLY this JSON, nothing else):
 {{
-  "summary_ko": "한국어 요약 (3문장 이내)",
-  "analogy_ko": "일상적인 비유로 설명 (2문장 이내)",
+  "summary_ko": "한국어로 3문장 이내 요약",
+  "analogy_ko": "일상적인 비유로 2문장 이내 설명 (한국어)",
   "stages": [
-    {{"step": 1, "title": "단계 제목", "description": "단계 설명", "is_vulnerable": false}},
-    {{"step": 2, "title": "단계 제목", "description": "단계 설명", "is_vulnerable": true}},
-    ...
+    {{"step": 1, "title": "한국어 단계 제목", "description": "한국어 단계 설명", "is_vulnerable": false}},
+    {{"step": 2, "title": "한국어 단계 제목", "description": "한국어 단계 설명", "is_vulnerable": true}},
+    {{"step": 3, "title": "한국어 단계 제목", "description": "한국어 단계 설명", "is_vulnerable": true}}
   ]
 }}
 
-stages는 공격 단계를 3~6개로 나누어 표현하세요. is_vulnerable이 true인 단계가 실제 취약 지점입니다."""
+stages must have 3 to 6 steps describing the attack flow. is_vulnerable=true marks the actual vulnerable step(s).
+IMPORTANT: All title and description values must be in Korean."""
+
+
+def _get_cached_card(cve_id: str) -> Optional[CveCardResponse]:
+    """DB에서 캐시된 AI 카드를 조회한다."""
+    try:
+        with get_connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM ai_cards WHERE cve_id=?", (cve_id,)
+            ).fetchone()
+        if row:
+            stages = [AttackStage(**s) for s in json.loads(row["stages_json"] or "[]")]
+            return CveCardResponse(
+                cve_id=cve_id,
+                summary_ko=row["summary_ko"] or "",
+                analogy_ko=row["analogy_ko"] or "",
+                stages=stages,
+                cvss=None,
+                epss=None,
+                kev=False,
+                published_date=None,
+                nvd_url=f"https://nvd.nist.gov/vuln/detail/{cve_id}",
+                ai_generated=True,
+            )
+    except Exception as e:
+        logger.warning(f"AI 카드 캐시 조회 실패: {e}")
+    return None
+
+
+def _save_card_to_cache(cve_id: str, card: CveCardResponse) -> None:
+    """생성된 AI 카드를 DB에 저장한다."""
+    try:
+        stages_json = json.dumps([s.model_dump() for s in card.stages], ensure_ascii=False)
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection() as conn:
+            conn.execute(
+                """INSERT INTO ai_cards (cve_id, summary_ko, analogy_ko, stages_json, cached_at)
+                   VALUES (?, ?, ?, ?, ?)
+                   ON CONFLICT(cve_id) DO UPDATE SET
+                   summary_ko=excluded.summary_ko,
+                   analogy_ko=excluded.analogy_ko,
+                   stages_json=excluded.stages_json,
+                   cached_at=excluded.cached_at""",
+                (cve_id, card.summary_ko, card.analogy_ko, stages_json, now),
+            )
+    except Exception as e:
+        logger.warning(f"AI 카드 캐시 저장 실패: {e}")
 
 
 async def generate_card(cve_id: str) -> CveCardResponse:
-    """CVE 카드를 생성한다. 폴백 데이터 우선, 없으면 LLM 호출."""
+    """CVE 카드를 생성한다. 폴백 → DB 캐시 → LLM 호출 순서."""
     # 1. 오프라인 폴백 확인
     if cve_id in FALLBACK_CARDS:
         card = FALLBACK_CARDS[cve_id]
@@ -92,7 +144,21 @@ async def generate_card(cve_id: str) -> CveCardResponse:
             pass
         return card
 
-    # 2. NVD에서 원본 데이터 수집
+    # 2. DB 캐시 확인
+    cached = _get_cached_card(cve_id)
+    if cached:
+        logger.info(f"AI 카드 캐시 히트: {cve_id}")
+        # EPSS/KEV 실시간 보강
+        try:
+            epss_map = await fetch_epss([cve_id])
+            kev_set = await fetch_kev_set()
+            cached.epss = epss_map.get(cve_id, cached.epss)
+            cached.kev = cve_id in kev_set
+        except Exception:
+            pass
+        return cached
+
+    # 3. NVD에서 원본 데이터 수집
     nvd_data = await fetch_cve_detail(cve_id)
     if not nvd_data:
         raise ValueError(f"{cve_id} 를 NVD에서 찾을 수 없습니다.")
@@ -101,7 +167,7 @@ async def generate_card(cve_id: str) -> CveCardResponse:
     epss_map = await fetch_epss([cve_id])
     kev_set = await fetch_kev_set()
 
-    # 4. LLM 호출로 한국어 카드 생성
+    # 5. LLM 호출로 한국어 카드 생성
     stages, summary_ko, analogy_ko = await _call_llm(
         cve_id=cve_id,
         summary_en=nvd_data.get("summary_en", ""),
@@ -116,7 +182,7 @@ async def generate_card(cve_id: str) -> CveCardResponse:
         except ValueError:
             pass
 
-    return CveCardResponse(
+    card = CveCardResponse(
         cve_id=cve_id,
         summary_ko=summary_ko,
         analogy_ko=analogy_ko,
@@ -128,6 +194,9 @@ async def generate_card(cve_id: str) -> CveCardResponse:
         nvd_url=nvd_data.get("nvd_url", f"https://nvd.nist.gov/vuln/detail/{cve_id}"),
         ai_generated=True,
     )
+    # DB에 캐시 저장
+    _save_card_to_cache(cve_id, card)
+    return card
 
 
 async def _call_llm(cve_id: str, summary_en: str):
