@@ -1,15 +1,14 @@
 .chip {
   display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 1px 8px;
   line-height: 1.6;
   white-space: nowrap;
-  border-radius: 3px;
-  letter-spacing: 0.03em;
+  border-radius: 0;
 }
 
-/* 다크 테마 호환 — 반투명 배경 + 밝은 텍스트 */
-.kev      { background: rgba(239, 68, 68, 0.2);  color: #fca5a5; }
-.highEpss { background: rgba(249, 115, 22, 0.2); color: #fdba74; }
-.highCvss { background: rgba(234, 179, 8, 0.2);  color: #fde047; }
+/* 에디토리얼 라이트 배지 */
+.kev      { background: #fff1f1; color: #da1e28; border: 1px solid #da1e28; }
+.highEpss { background: #fdf4dc; color: #8a4c00; border: 1px solid #f1c21b; }
+.highCvss { background: #f4f4f4; color: #525252; border: 1px solid #c6c6c6; }

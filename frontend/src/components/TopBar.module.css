@@ -2,9 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #0d1526;
-  border-bottom: 1px solid var(--color-border);
-  height: 56px;
+  background: #262626;
+  border-bottom: 1px solid #393939;
+  height: 48px;
 }
 
 .inner {
@@ -18,64 +18,51 @@
 }
 
 .brand {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--color-text);
-  letter-spacing: -0.3px;
+  color: #ffffff;
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-shrink: 0;
 }
-
-.brand:hover { color: var(--color-link-hover); text-decoration: none; }
-
-.brandDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-danger);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
+.brand:hover { color: #ffffff; text-decoration: none; }
 
 .slogan {
-  font-size: 11px;
-  color: var(--color-subtle);
+  font-size: 14px;
+  color: #a8a8a8;
   font-weight: 400;
-  letter-spacing: 0.03em;
 }
 
 .nav {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   margin-left: auto;
+  height: 100%;
 }
 
 .link {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
-  color: var(--color-muted);
+  color: #c6c6c6;
   text-decoration: none;
-  padding: 6px 14px;
-  border-radius: var(--radius);
-  transition: background 0.15s, color 0.15s;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  transition: color 0.1s, border-color 0.1s;
 }
 
 .link:hover {
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: #ffffff;
   text-decoration: none;
+  border-bottom-color: #c6c6c6;
 }
 
 .active {
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: #ffffff;
   font-weight: 600;
+  border-bottom-color: #0f62fe;
 }

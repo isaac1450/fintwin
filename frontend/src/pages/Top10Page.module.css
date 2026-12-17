@@ -1,4 +1,4 @@
-.main { padding: 48px 0 80px; }
+.main { padding: 48px 0 80px; background: #ffffff; }
 
 .inner {
   max-width: var(--max-width);
@@ -6,35 +6,29 @@
   padding: 0 var(--px);
 }
 
-.pageHeader { margin-bottom: 0; }
+.pageHeader {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #c6c6c6;
+  margin-bottom: 0;
+}
 
 .title {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
-  color: var(--color-text);
+  color: #262626;
   margin-bottom: 8px;
 }
 
 .subtitle {
   font-size: 14px;
   font-weight: 400;
-  color: var(--color-muted);
+  color: #525252;
   line-height: 1.6;
 }
 
 .cacheTag {
-  font-size: 12px;
-  color: var(--color-subtle);
-  background: var(--color-surface);
-  padding: 1px 6px;
-  border-radius: 3px;
-  margin-left: 4px;
-}
-
-.divider {
-  height: 1px;
-  background: var(--color-border);
-  margin: 24px 0 0;
+  font-size: 14px;
+  color: #6f6f6f;
 }
 
 /* ── 목록 ── */
@@ -42,25 +36,29 @@
 
 .row {
   display: grid;
-  grid-template-columns: 48px 1fr 160px;
+  grid-template-columns: 48px 1fr 200px;
   gap: 24px;
   align-items: start;
   padding: 20px 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #e0e0e0;
+  text-decoration: none;
   transition: background 0.1s;
+  color: inherit;
 }
 
 .row:hover {
-  background: var(--color-surface);
+  background: #f4f4f4;
   margin: 0 calc(-1 * var(--px));
   padding-left: var(--px);
   padding-right: var(--px);
+  text-decoration: none;
+  color: inherit;
 }
 
 .rank {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 600;
-  color: var(--color-subtle);
+  color: #c6c6c6;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   padding-top: 4px;
@@ -68,50 +66,57 @@
 
 .info { display: flex; flex-direction: column; gap: 6px; }
 
-.topLine { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topLine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .cveId {
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-link);
+  color: #0043ce;
   font-variant-numeric: tabular-nums;
 }
 
 /* ── 배지 ── */
-.badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 3px;
-  letter-spacing: 0.03em;
+.badgeKev {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 0;
+  background: #fff1f1;
+  color: #da1e28;
+  border: 1px solid #da1e28;
 }
 
-.badge_KEV {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
+.badgeEpss {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 0;
+  background: #fdf4dc;
+  color: #8a4c00;
+  border: 1px solid #f1c21b;
 }
 
-.badge_HIGH_EPSS {
-  background: rgba(249, 115, 22, 0.2);
-  color: #fdba74;
-}
-
-.badge_HIGH_CVSS {
-  background: rgba(234, 179, 8, 0.2);
-  color: #fde047;
+.badgeCvss {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 0;
+  background: #f4f4f4;
+  color: #525252;
+  border: 1px solid #c6c6c6;
 }
 
 .summary {
   font-size: 14px;
   font-weight: 400;
-  color: var(--color-text);
+  color: #262626;
   line-height: 1.5;
 }
 
 .reason {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
-  color: var(--color-muted);
+  color: #525252;
 }
 
 /* ── 점수 열 ── */
@@ -125,31 +130,28 @@
 .score { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 
 .scoreLabel {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 400;
+  color: #525252;
 }
 
 .scoreValue {
   font-size: 20px;
   font-weight: 600;
-  color: var(--color-text);
+  color: #262626;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.loading, .error {
+.loadingState, .errorState {
   max-width: var(--max-width);
   margin: 80px auto;
   padding: 0 var(--px);
-  font-size: 15px;
-  color: var(--color-muted);
-  text-align: center;
+  font-size: 16px;
+  color: #525252;
 }
 
-.error { color: var(--color-danger); }
+.errorState { color: #da1e28; }
 
 @media (max-width: 640px) {
   .row { grid-template-columns: 36px 1fr; }

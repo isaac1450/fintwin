@@ -1,4 +1,4 @@
-/* FinTwin AI — 다크 네이비 글로벌 테마 */
+/* FinTwin AI — IBM 에디토리얼 라이트 테마 */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -6,50 +6,53 @@
 :root {
   --font-main: 'IBM Plex Sans KR', 'IBM Plex Sans', system-ui, sans-serif;
 
-  /* 다크 네이비 팔레트 */
-  --color-bg:         #0f172a;
-  --color-surface:    #1e293b;
-  --color-surface-2:  #263348;
-  --color-border:     #334155;
-  --color-border-soft:#1e293b;
+  /* 배경·표면 */
+  --color-bg:         #ffffff;
+  --color-surface:    #f4f4f4;
+  --color-surface-2:  #e0e0e0;
+
+  /* 구분선 */
+  --color-border:       #c6c6c6;
+  --color-border-weak:  #e0e0e0;
+
   /* 기존 페이지 CSS가 참조하는 별칭 */
-  --color-border-strong: #475569;
-  --color-border-weak:   #1e293b;
+  --color-border-soft:   #e0e0e0;
+  --color-border-strong: #c6c6c6;
 
   /* 텍스트 */
-  --color-text:       #f1f5f9;
-  --color-muted:      #94a3b8;
-  --color-subtle:     #64748b;
+  --color-text:   #262626;
+  --color-muted:  #525252;
+  --color-subtle: #6f6f6f;
 
-  /* 액센트 */
-  --color-accent:     #3b82f6;
-  --color-accent-dim: #1d4ed8;
-  --color-link:       #60a5fa;
-  --color-link-hover: #93c5fd;
+  /* 인터랙션 */
+  --color-accent:     #0f62fe;
+  --color-accent-dim: #002d9c;
+  --color-link:       #0043ce;
+  --color-link-hover: #002d9c;
 
-  /* 상태 */
-  --color-danger:     #ef4444;
-  --color-danger-dim: #991b1b;
-  --color-warning:    #f59e0b;
-  --color-success:    #22c55e;
-  --color-kev:        #ef4444;
-  --color-epss:       #f97316;
-  --color-cvss:       #eab308;
+  /* 위험 */
+  --color-danger:     #da1e28;
+  --color-danger-dim: #750e13;
+  --color-warning:    #f1c21b;
+  --color-success:    #24a148;
+  --color-kev:        #da1e28;
+  --color-epss:       #f1c21b;
+  --color-cvss:       #f1c21b;
 
   /* 레이아웃 */
-  --max-width: 1280px;
-  --px: 32px;
-  --radius: 6px;
+  --max-width: 1120px;
+  --px: 40px;
+  --radius: 0;
 }
 
-html { font-size: 15px; }
+html { font-size: 16px; }
 
 body {
   font-family: var(--font-main);
   font-weight: 400;
   color: var(--color-text);
   background: var(--color-bg);
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
@@ -61,10 +64,9 @@ button {
   font-family: var(--font-main);
   cursor: pointer;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 0;
 }
 
-/* 스크롤바 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-bg); }
-::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 0; }
